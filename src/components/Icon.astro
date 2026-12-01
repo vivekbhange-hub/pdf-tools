@@ -1,0 +1,24 @@
+---
+// Small line icons for the tools, drawn on a 24×24 grid with the current text colour.
+interface Props { name: string; size?: number }
+const { name, size = 24 } = Astro.props;
+const P: Record<string, string> = {
+  merge: '<path d="M5 3h7l3 3v6"/><path d="M5 3v12h4"/><path d="M11 9h6l3 3v9h-9z"/><path d="M14 15h3m-1.5-1.5v3"/>',
+  split: '<path d="M4 3h7l3 3v15H4z"/><path d="M17 8l3-3m0 0v3m0-3h-3"/><path d="M17 16l3 3m0 0v-3m0 3h-3"/><path d="M7 11h4m-4 3h4"/>',
+  compress: '<path d="M6 3h8l4 4v14H6z"/><path d="M12 7v4m0 0-2-2m2 2 2-2"/><path d="M12 17v-4m0 0-2 2m2-2 2 2"/>',
+  image: '<rect x="3" y="5" width="12" height="10" rx="1.5"/><path d="m3 13 3.5-3.5L10 13"/><circle cx="11" cy="8.5" r="1"/><path d="M14 11h4l3 3v7h-9v-4"/>',
+  photo: '<path d="M4 3h7l3 3v6"/><path d="M4 3v15h6"/><rect x="11" y="11" width="10" height="10" rx="1.5"/><path d="m11 19 3-3 3 3 1.5-1.5L21 20"/>',
+  text: '<path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/><path d="M8 12h8M8 15h8M8 18h5"/>',
+  rotate: '<path d="M7 7h7l3 3v11H7z"/><path d="M4 9a8 8 0 0 1 9-6.5"/><path d="M13 2.5 11.5 5M13 2.5 10.6 1.4"/>',
+  remove: '<path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/><path d="m9.5 12.5 5 5m0-5-5 5"/>',
+  extract: '<path d="M4 3h7l3 3v15H4z"/><path d="M12 13h9m0 0-3-3m3 3-3 3"/>',
+  numbers: '<path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/><path d="M10 15.5l1.5-1v4.5m-1.5 0h3"/>',
+  watermark: '<path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/><path d="M8 18l8-8"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/>',
+  unlock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.7-1.5"/><circle cx="12" cy="15.5" r="1.4"/>',
+  shield: '<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',
+  offline: '<path d="M3 3l18 18"/><path d="M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.8M19 13a10 10 0 0 0-2.2-1.6M2 9.5a15 15 0 0 1 4.5-2.8M22 9.5A15 15 0 0 0 11 5.1"/><circle cx="12" cy="20" r=".8"/>',
+  code: '<path d="m8 8-4 4 4 4m8-8 4 4-4 4M14 5l-4 14"/>',
+};
+---
+<svg class="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={P[name] ?? P.text} />

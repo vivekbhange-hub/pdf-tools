@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import Tool from '../components/Tool.astro';
+import Icon from '../components/Icon.astro';
+import { TOOLS, SITE, bySlug } from '../data/tools.js';
+
+export function getStaticPaths() {
+  return TOOLS.map((t) => ({ params: { slug: t.slug } }));
+}
+const tool = bySlug[Astro.params.slug!];
+const url = `${SITE.origin}/${tool.slug}/`;
+const ld = [
+  {
+    '@type': 'WebApplication',
+    '@id': `${url}#app`,
+    name: `${tool.name} | ${SITE.name}`,
+    url,
+    description: tool.description,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (runs in a web browser)',
+    browserRequirements: 'Requires JavaScript and WebAssembly',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    author: { '@type': 'Person', name: SITE.author, url: SITE.authorUrl },
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: tool.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.origin}/` },
+      { '@type': 'ListItem', position: 2, name: tool.name, item: url },
+    ],
+  },
+];
+const related = tool.related.map((s) => bySlug[s]).filter(Boolean);
+const others = TOOLS.filter((t) => t.slug !== tool.slug && !tool.related.includes(t.slug));
+---
+<Base title={`${tool.title} | ${SITE.name}`} description={tool.description} jsonLd={ld}>
+  <div class="wrap">
+    <header class="page-head">
+      <ol class="crumbs"><li><a href="/">All PDF tools</a></li><li aria-current="page">{tool.name}</li></ol>
+      <h1>{tool.h1}</h1>
+      <p class="lede">{tool.lede}</p>
+      <ul class="trust">
+        <li><Icon name="shield" size={18} /> Never uploaded</li>
+        <li><Icon name="offline" size={18} /> Works offline once loaded</li>
+        <li><Icon name="code" size={18} /> Free and open source</li>
+      </ul>
+    </header>
+    <Tool tool={tool} />
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>How to {tool.h1.charAt(0).toLowerCase() + tool.h1.slice(1)}</h2>
+      <ol class="steps">{tool.steps.map((s) => <li>{s}</li>)}</ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="narrow">
+      <h2>Questions</h2>
+      <div class="faq">
+        {tool.faq.map((f) => (
+          <details name="faq"><summary>{f.q}</summary><div><p>{f.a}</p></div></details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Related tools</h2>
+      <ul class="grid-tools">
+        {related.map((t) => <li><a href={`/${t.slug}/`}><span class="ico"><Icon name={t.icon} /></span><b>{t.name}</b><small>{t.short}</small></a></li>)}
+      </ul>
+      <h3 class="group-title">More PDF tools</h3>
+      <ul class="grid-tools">
+        {others.map((t) => <li><a href={`/${t.slug}/`}><span class="ico"><Icon name={t.icon} /></span><b>{t.name}</b><small>{t.short}</small></a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/tools.js';
+---
+<Base title={`Privacy | ${SITE.name}`} description="How Private PDF handles your files: they are processed in your browser and never uploaded. No accounts, no cookies, no tracking of your documents.">
+  <div class="narrow">
+    <header class="page-head">
+      <h1>Privacy</h1>
+      <p class="lede">Short version: your files never leave your device.</p>
+    </header>
+    <div class="prose">
+      <h2>Your files</h2>
+      <p>Every tool on this site runs inside your browser tab. When you choose a file, your browser reads it from your disk into memory, the tool processes it there, and the result is saved back to your disk. The file is never sent to this site or anyone else. There is no upload server.</p>
+      <p>The site sends a <code>Content-Security-Policy</code> that only lets the page connect to this site itself, so even a bug could not send your file elsewhere. In recent Chrome and Edge, a <code>Connection-Allowlist</code> header adds a second lock on every outbound connection.</p>
+      <h2>What this site does load</h2>
+      <p>The pages, the tools and the libraries they use (pdf-lib, pdf.js, qpdf compiled to WebAssembly, and font and colour data for pdf.js) are all served from this site. Nothing is loaded from other websites.</p>
+      <h2>Cookies and tracking</h2>
+      <p>No accounts, no cookies, no advertising and no tracking of what you do with your files. The site is hosted on Cloudflare, which keeps standard server logs (such as IP addresses and the pages requested) to run and protect the service.</p>
+      <h2>Passwords</h2>
+      <p>Passwords you type into Protect PDF or Unlock PDF are used only in your browser to encrypt or decrypt the file, and are forgotten when you leave the page.</p>
+      <h2>Check it yourself</h2>
+      <p>Open your browser's developer tools and watch the Network tab while you use a tool, or load a page and switch off your internet before choosing a file. The full source code is on <a href={SITE.repo} rel="noopener">GitHub</a>.</p>
+      <h2>Contact</h2>
+      <p>This site is made by <a href={SITE.authorUrl} rel="author">{SITE.author}</a>. Questions or problems: open an issue on <a href={`${SITE.repo}/issues`} rel="noopener">GitHub</a>.</p>
+    </div>
+  </div>
+</Base>

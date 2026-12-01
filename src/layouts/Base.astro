@@ -1,0 +1,118 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { TOOLS, GROUPS, SITE } from '../data/tools.js';
+
+interface Props {
+  title: string;
+  description: string;
+  jsonLd?: object | object[];
+}
+const { title, description, jsonLd } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL('/og.png', Astro.site).href;
+const speculation = JSON.stringify({ prerender: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] });
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="author" content={SITE.author} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {ld.length > 0 && <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': ld })} />}
+    <script type="speculationrules" set:html={speculation} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-head">
+      <div class="wrap head-row">
+        <a class="brand" href="/" aria-label={`${SITE.name} home`}>
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M8 3h11l7 7v19H8z" fill="var(--surface)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 3v7h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="4" y="15" width="17" height="9" rx="2" fill="var(--accent)"/><path d="M7.5 21.5v-4h1.6a1.2 1.2 0 0 1 0 2.4H7.5m4.5 1.6v-4h1.2a2 2 0 0 1 0 4zm5 0v-4h2.5m-2.5 2h2" fill="none" stroke="var(--accent-ink)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>{SITE.name}</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <button type="button" popovertarget="menu-tools" class="nav-btn">All tools <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <a href="/privacy/" class="wide">Privacy</a>
+          <a href={SITE.repo} rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="menu" id="menu-tools" popover>
+      <div class="menu-cols">
+        {GROUPS.map((g) => (
+          <div>
+            <h2>{g.name}</h2>
+            <ul>
+              {TOOLS.filter((t) => t.group === g.id).map((t) => (
+                <li><a href={`/${t.slug}/`}><Icon name={t.icon} size={20} /><span><b>{t.name}</b><small>{t.short}</small></span></a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <script>
+      // Fallback for browsers without the Popover API: open and close the tools menu by hand.
+      if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+        const btn = document.querySelector('[popovertarget="menu-tools"]');
+        const menu = document.getElementById('menu-tools');
+        const close = () => { menu?.classList.remove('is-open'); btn?.setAttribute('aria-expanded', 'false'); };
+        btn?.setAttribute('aria-expanded', 'false');
+        btn?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const open = !menu?.classList.contains('is-open');
+          menu?.classList.toggle('is-open', open);
+          btn.setAttribute('aria-expanded', String(open));
+        });
+        document.addEventListener('click', (e) => { if (!(e.target as Element).closest('#menu-tools')) close(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+      }
+    </script>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap foot-grid">
+        <div class="foot-about">
+          <p><strong>{SITE.name}</strong> is a set of free PDF tools that run entirely in your browser. Your files are never uploaded.</p>
+          <p>Made by <a href={SITE.authorUrl} rel="author">{SITE.author}</a>. Open source under the MIT licence. <a href={SITE.hub}>More free tools</a>.</p>
+        </div>
+        {GROUPS.filter((g) => g.id !== 'optimize').map((g) => (
+          <div>
+            <h2>{g.name}</h2>
+            <ul>
+              {TOOLS.filter((t) => t.group === g.id || (g.id === 'organize' && t.group === 'optimize')).map((t) => <li><a href={`/${t.slug}/`}>{t.name}</a></li>)}
+            </ul>
+          </div>
+        ))}
+        <div>
+          <h2>About</h2>
+          <ul>
+            <li><a href="/privacy/">Privacy</a></li>
+            <li><a href={SITE.repo} rel="noopener">Source on GitHub</a></li>
+            <li><a href={SITE.authorUrl} rel="author">vivekbhange.tech</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

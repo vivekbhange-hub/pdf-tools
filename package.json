@@ -1,0 +1,27 @@
+{
+  "name": "pdf-tools",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Free, open-source PDF tools that run entirely in your browser: merge, split, compress, convert, rotate, number, watermark, protect and unlock PDFs. Files are never uploaded.",
+  "author": "Vivek Bhange (https://vivekbhange.tech)",
+  "license": "MIT",
+  "scripts": {
+    "assets": "node scripts/copy-assets.mjs",
+    "dev": "npm run assets && astro dev --port 4340",
+    "build": "npm run assets && astro build",
+    "preview": "astro preview --port 4340",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "@neslinesli93/qpdf-wasm": "0.3.1",
+    "astro": "7.4.7",
+    "fflate": "0.8.3",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438"
+  }
+}

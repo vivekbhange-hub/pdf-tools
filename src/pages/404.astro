@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { TOOLS, SITE } from '../data/tools.js';
+---
+<Base title={`Page not found | ${SITE.name}`} description="This page does not exist. Pick one of the free PDF tools instead.">
+  <div class="wrap">
+    <header class="page-head"><h1>That page does not exist</h1><p class="lede">Pick one of the tools instead.</p></header>
+    <ul class="grid-tools">
+      {TOOLS.map((t) => <li><a href={`/${t.slug}/`}><span class="ico"><Icon name={t.icon} /></span><b>{t.name}</b><small>{t.short}</small></a></li>)}
+    </ul>
+  </div>
+</Base>

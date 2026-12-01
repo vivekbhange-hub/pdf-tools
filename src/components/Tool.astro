@@ -1,0 +1,75 @@
+---
+// The working part of every tool page: pick files, set options, run, download.
+// All behaviour lives in src/scripts/app.js; this only renders the markup and the options form.
+interface Option {
+  id: string; label: string; type: string; value?: any; choices?: [string, string][];
+  min?: number; max?: number; step?: number; placeholder?: string; help?: string;
+  when?: Record<string, string | string[]>; autocomplete?: string;
+}
+interface Props { tool: { slug: string; op: string; accept: string; multiple: boolean; cta: string; name: string; options: Option[] } }
+const { tool } = Astro.props;
+const isPdf = tool.accept === 'pdf';
+const accept = isPdf ? '.pdf,application/pdf' : 'image/*,.heic,.heif';
+const noun = isPdf ? (tool.multiple ? 'PDF files' : 'a PDF file') : 'images';
+const config = JSON.stringify({ slug: tool.slug, op: tool.op, accept: tool.accept, multiple: tool.multiple, name: tool.name });
+---
+<section class="tool" data-tool data-config={config} aria-label={tool.name}>
+  <div class="drop" data-drop>
+    <input id="file" class="sr-only" type="file" accept={accept} multiple={tool.multiple} />
+    <svg class="drop-art" viewBox="0 0 120 84" aria-hidden="true">
+      <path d="M38 10h30l14 14v50H38z" fill="var(--surface)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" transform="rotate(-8 60 42)"/>
+      <path d="M44 6h30l14 14v50H44z" fill="var(--surface)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M74 6v14h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="36" y="38" width="34" height="16" rx="3" fill="var(--accent)"/>
+      <path d="M53 66V54m0 0-5 5m5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>
+    </svg>
+    <label for="file" class="btn primary big">Choose {noun}</label>
+    <p class="drop-hint">or drop {isPdf ? (tool.multiple ? 'them' : 'it') : 'them'} here. <strong>Files stay on this device.</strong></p>
+  </div>
+
+  <ol class="files" data-files aria-label="Chosen files" hidden></ol>
+
+  <div class="panel" data-panel hidden>
+    {tool.options.length > 0 && (
+      <form class="opts" data-opts>
+        {tool.options.map((o) => {
+          const id = `opt-${o.id}`;
+          const when = o.when ? JSON.stringify(o.when) : undefined;
+          if (o.type === 'checkbox') return (
+            <div class="field check" data-when={when}>
+              <input type="checkbox" id={id} name={o.id} checked={!!o.value} />
+              <label for={id}>{o.label}</label>
+            </div>
+          );
+          return (
+            <div class="field" data-when={when}>
+              <label for={id}>{o.label}</label>
+              {o.type === 'select' ? (
+                <select id={id} name={o.id}>
+                  {o.choices!.map(([v, l]) => <option value={v} selected={String(o.value) === v}>{l}</option>)}
+                </select>
+              ) : (
+                <input id={id} name={o.id} type={o.type} value={o.value ?? ''} min={o.min} max={o.max} step={o.step}
+                  placeholder={o.placeholder} autocomplete={o.autocomplete ?? 'off'} spellcheck="false"
+                  aria-describedby={o.help ? `${id}-help` : undefined} />
+              )}
+              {o.help && <small id={`${id}-help`}>{o.help}</small>}
+            </div>
+          );
+        })}
+      </form>
+    )}
+    <div class="actions">
+      <button class="btn primary big" type="button" data-run>{tool.cta}</button>
+      <button class="btn ghost" type="button" data-clear>Start over</button>
+    </div>
+  </div>
+
+  <p class="status" data-status role="status"></p>
+  <div class="results" data-results hidden></div>
+  <p class="sr-only" data-announce aria-live="polite"></p>
+</section>
+
+<script>
+  import '../scripts/app.js';
+</script>

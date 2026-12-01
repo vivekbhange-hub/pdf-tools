@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { TOOLS, GROUPS, SITE } from '../data/tools.js';
+
+const title = 'Free PDF Tools That Never Upload Your Files | Private PDF';
+const description = 'Merge, split, compress, convert, rotate, number, watermark, protect and unlock PDFs, free. Every tool runs in your browser, so your files never leave your device.';
+const faq = [
+  { q: 'How can a PDF tool work without uploading my file?', a: 'Modern browsers can run real programs. This site sends your browser the tool itself (JavaScript plus WebAssembly builds of the open-source pdf-lib, pdf.js and qpdf libraries), and your browser does the work. The file is read from your disk into memory, processed, and saved back to your disk.' },
+  { q: 'How do I know nothing is uploaded?', a: 'Three ways. The site sends a security policy that stops the page connecting to any other website. You can open your browser\'s developer tools, watch the Network tab and see that no file leaves. And the full source code is public on GitHub for anyone to check.' },
+  { q: 'Is it free? What is the catch?', a: 'It is free with no sign-up, no watermark and no limits. There is no catch: because your device does the work, it costs almost nothing to run. It is an open-source project by Vivek Bhange.' },
+  { q: 'Does it work on my phone?', a: 'Yes, in any modern browser on Android or iPhone. Very large files may be slow on phones because the phone does the work.' },
+];
+const ld = [
+  {
+    '@type': 'WebSite', '@id': `${SITE.origin}/#site`, name: SITE.name, url: `${SITE.origin}/`, description,
+    publisher: { '@type': 'Person', name: SITE.author, url: SITE.authorUrl },
+  },
+  {
+    '@type': 'ItemList', name: 'PDF tools',
+    itemListElement: TOOLS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SITE.origin}/${t.slug}/` })),
+  },
+  { '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Base title={title} description={description} jsonLd={ld}>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Free PDF tools that never upload your files</h1>
+      <p class="lede">Merge, split, compress, convert and protect PDFs right here in your browser. Your documents stay on your device the whole time.</p>
+      <ul class="trust">
+        <li><Icon name="shield" size={18} /> Never uploaded</li>
+        <li><Icon name="offline" size={18} /> Works offline once loaded</li>
+        <li><Icon name="code" size={18} /> Free and open source</li>
+      </ul>
+    </header>
+
+    {GROUPS.map((g) => (
+      <section aria-labelledby={`g-${g.id}`}>
+        <h2 class="group-title" id={`g-${g.id}`}>{g.name}</h2>
+        <ul class="grid-tools">
+          {TOOLS.filter((t) => t.group === g.id).map((t) => (
+            <li><a href={`/${t.slug}/`}><span class="ico"><Icon name={t.icon} /></span><b>{t.name}</b><small>{t.short}</small></a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Why private matters</h2>
+      <ul class="why">
+        <li><Icon name="shield" size={28} /><h3>Nothing to leak</h3><p>Most online PDF sites upload your file to their servers. Bank statements, contracts, ID scans and medical letters deserve better. Here there is no server to send them to.</p></li>
+        <li><Icon name="offline" size={28} /><h3>Works offline</h3><p>Once a page has loaded you can switch off Wi-Fi and the tool keeps working. That is the easiest proof that your file never leaves.</p></li>
+        <li><Icon name="code" size={28} /><h3>Open source</h3><p>Every line is on <a href={SITE.repo} rel="noopener">GitHub</a> under the MIT licence. Built on pdf-lib, Mozilla's pdf.js and qpdf.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="narrow">
+      <h2>Questions</h2>
+      <div class="faq">
+        {faq.map((f) => <details name="faq"><summary>{f.q}</summary><div><p>{f.a}</p></div></details>)}
+      </div>
+    </div>
+  </section>
+</Base>
