@@ -1,6 +1,7 @@
 // Browser glue for every tool page. Reads files from the device, runs the chosen job in memory
 // and offers the results as downloads. Nothing here makes a network request with file data.
 import { runQpdf } from '../lib/browser/qpdf.js';
+import { fitPdf, LADDER } from '../lib/pdf-target.js';
 
 // The PDF engine (pdf-lib, about 400 KB) loads on first use, so the page itself stays light.
 let ops, qpdf, parsePages;
@@ -260,6 +261,40 @@ async function eachFile(items, progress, fn) {
   return { outputs };
 }
 
+/**
+ * Compress to a target size: walks LADDER (gentle to strong image settings, see src/lib/pdf-target.js)
+ * with a binary search and keeps the gentlest result that fits. Text and fonts are never rasterised,
+ * so a PDF made mostly of text may not reach a small target; then the smallest result is returned
+ * with a plain explanation.
+ */
+async function compressToTarget(f, targetKb, label, progress, encodeJpeg) {
+  const targetBytes = Math.round(targetKb * 1024);
+  const kb = targetKb >= 1024 ? `${+(targetKb / 1024).toFixed(2)} MB` : `${+targetKb} KB`;
+  const r = await fitPdf(async (step, i) => {
+    progress(`Trying setting ${i + 1} of ${LADDER.length} for ${label}…`);
+    let bytes = f.bytes, images = 0;
+    if (!step.lossless) {
+      const rec = await ops.recompressImages(f, { quality: step.quality, maxDim: step.maxDim, encode: encodeJpeg });
+      if (rec.bytes.length < bytes.length) bytes = rec.bytes;
+      images = rec.images;
+    }
+    try {
+      const packed = await qpdf.optimize(runQpdf, bytes, step.lossless ? {} : { lossy: true, quality: Math.round(step.quality * 100) });
+      if (packed.length < bytes.length) bytes = packed;
+    } catch {
+      try { const packed = await qpdf.optimize(runQpdf, bytes); if (packed.length < bytes.length) bytes = packed; } catch {}
+    }
+    return { size: bytes.length, bytes, images };
+  }, targetBytes, { originalSize: f.bytes.length });
+  if (r.keepOriginal) return { bytes: f.bytes, note: `${f.name} is already ${mb(f.bytes.length)}, under ${kb}, so it was left as it is.` };
+  if (r.fits) return { bytes: r.result.bytes, note: `${f.name}: target ${kb} → got ${mb(r.result.size)} (was ${mb(f.bytes.length)}). Text stays sharp and selectable.` };
+  const smallest = Math.min(r.result.size, f.bytes.length);
+  const why = r.result.images > 0
+    ? 'Even at the lowest photo quality, the rest of the file (text, fonts and drawings) is kept sharp and cannot be shrunk further.'
+    : "This PDF is mostly text and fonts, which can't be shrunk further without losing quality.";
+  return { bytes: r.result.size < f.bytes.length ? r.result.bytes : f.bytes, note: `Could not get ${f.name} under ${kb}. Smallest possible: ${mb(smallest)}. ${why}` };
+}
+
 const COMPRESS = {
   balanced: { quality: 0.72, maxDim: 1750, qpdfQuality: 75 },
   strong: { quality: 0.5, maxDim: 1170, qpdfQuality: 50 },
@@ -302,6 +337,12 @@ const JOBS = {
     for (let i = 0; i < items.length; i++) {
       const f = await named(items[i]);
       const label = items.length > 1 ? `${f.name} (${i + 1} of ${items.length})` : f.name;
+      if (o.targetKb > 0) {
+        const r = await compressToTarget(f, o.targetKb, label, progress, encodeJpeg);
+        notes.push(r.note);
+        outputs.push(out(`${ops.baseName(f.name)}-compressed.pdf`, r.bytes));
+        continue;
+      }
       let best = f.bytes;
       const consider = (b) => { if (b && b.length < best.length) best = b; };
       const level = COMPRESS[o.level];

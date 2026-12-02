@@ -42,7 +42,7 @@ const config = JSON.stringify({ slug: tool.slug, op: tool.op, accept: tool.accep
             </div>
           );
           return (
-            <div class="field" data-when={when}>
+            <div class={o.primary ? 'field primary' : 'field'} data-when={when}>
               <label for={id}>{o.label}</label>
               {o.type === 'select' ? (
                 <select id={id} name={o.id}>
@@ -50,6 +50,7 @@ const config = JSON.stringify({ slug: tool.slug, op: tool.op, accept: tool.accep
                 </select>
               ) : (
                 <input id={id} name={o.id} type={o.type} value={o.value ?? ''} min={o.min} max={o.max} step={o.step}
+                  inputmode={o.type === 'number' ? 'decimal' : undefined}
                   placeholder={o.placeholder} autocomplete={o.autocomplete ?? 'off'} spellcheck="false"
                   aria-describedby={o.help ? `${id}-help` : undefined} />
               )}

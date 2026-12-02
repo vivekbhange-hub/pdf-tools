@@ -240,3 +240,33 @@ details[open]::details-content { height: auto; }
 .more-tools a { display: grid; gap: 2px; text-decoration: none; }
 .more-tools a b { font-weight: 600; text-decoration: underline; text-underline-offset: .18em; text-decoration-color: color-mix(in oklab, currentColor 40%, transparent); }
 .more-tools a span { font-size: .85em; opacity: .75; }
+
+/* The target-size field is the main choice on compression pages: full width, larger. */
+.field.primary { grid-column: 1 / -1; padding: 14px; border: 2px solid var(--accent); border-radius: var(--radius-sm); background: var(--surface); }
+.field.primary > label { font-size: var(--step-0); }
+.field.primary input { max-width: 240px; font-size: 1.15rem; font-weight: 600; }
+
+/* "Compress to a size" chips under the Compress group on the home page. */
+.size-chips { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.size-chips a { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); font-weight: 600; text-decoration: none; }
+.size-chips a:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Compact header (2026-12): small heading, one short line, and the tools start in the first screen.
+   The header is solid (no backdrop-filter): a blurred sticky header can leave a stray copy of its
+   bottom border across the page when scrolling at fractional zoom in Chrome. */
+.site-head { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.page-head { padding: clamp(14px, 2.2vw, 26px) 0 14px; }
+.page-head h1 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); max-width: 30ch; line-height: 1.12; letter-spacing: -.025em; }
+.page-head:has(.crumbs) h1 { font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem); max-width: none; }
+.page-head .lede { margin-top: 6px; font-size: 1.0625rem; line-height: 1.5; max-width: 72ch; }
+.page-head .crumbs { margin: 0 0 6px; font-size: .8rem; }
+.page-head .trust { margin-top: 10px; gap: 4px 16px; font-size: .8125rem; color: var(--muted); }
+.page-head .trust .icon { width: 15px; height: 15px; }
+.page-head + section .group-title, .page-head + section > .group-title { margin-top: 8px !important; }
+.drop { padding: clamp(16px, 2.6vw, 28px) 16px; gap: 10px; }
+.drop-art { width: 84px; height: 59px; }
+.section .intro { max-width: 70ch; margin: -8px 0 18px; color: var(--ink-2); }
+
+/* Section headings sit below the compact page h1 in size, so the hierarchy reads correctly. */
+.section > .wrap > h2, .section > .narrow > h2 { font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.75rem); margin-bottom: 14px; }
+.section { padding-top: clamp(32px, 5vw, 56px); }

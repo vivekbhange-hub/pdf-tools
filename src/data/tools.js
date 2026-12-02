@@ -2,6 +2,8 @@
 // several pages can share an op with different starting options (png-to-pdf, pdf-to-png).
 // Copy rules: plain English, no claims we cannot back, and say what a tool does not do.
 
+import { SIZE_PRESETS } from './size-presets.js';
+
 export const SITE = {
   name: 'Private PDF',
   origin: 'https://pdf.vivekbhange.tech',
@@ -84,7 +86,8 @@ export const TOOLS = [
     lede: 'Make a PDF smaller so it fits under email and upload limits. Photos and scans are shrunk and the file is repacked, all on your device.',
     accept: 'pdf', multiple: true,
     options: [
-      { id: 'level', label: 'Compression', type: 'select', value: 'balanced', choices: [['lossless', 'Light: no quality loss'], ['balanced', 'Recommended: good quality, smaller file'], ['strong', 'Strong: smallest file, lower image quality']] },
+      { id: 'targetKb', label: 'Target size (KB)', type: 'number', value: '', min: 10, step: 'any', placeholder: 'e.g. 200', primary: true, help: 'Type the size the PDF must fit under, e.g. 200. 1 MB is 1024 KB. Leave empty to pick a level instead.' },
+      { id: 'level', label: 'Compression', type: 'select', value: 'balanced', help: 'Used when no target size is set.', choices: [['lossless', 'Light: no quality loss'], ['balanced', 'Recommended: good quality, smaller file'], ['strong', 'Strong: smallest file, lower image quality']] },
     ],
     steps: ['Choose one or more PDFs.', 'Pick a compression level. Recommended suits most documents.', 'Select Compress PDF and download. The tool shows how much smaller each file got.'],
     faq: [
@@ -351,4 +354,6 @@ export const TOOLS = [
   },
 ];
 
+// "Compress PDF to 200 KB" pages (src/data/size-presets.js).
+TOOLS.push(...SIZE_PRESETS);
 export const bySlug = Object.fromEntries(TOOLS.map((t) => [t.slug, t]));

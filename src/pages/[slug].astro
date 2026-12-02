@@ -36,19 +36,14 @@ const ld = [
   },
 ];
 const related = tool.related.map((s) => bySlug[s]).filter(Boolean);
-const others = TOOLS.filter((t) => t.slug !== tool.slug && !tool.related.includes(t.slug));
+const others = TOOLS.filter((t) => t.slug !== tool.slug && !tool.related.includes(t.slug) && !t.preset);
 ---
 <Base title={`${tool.title} | ${SITE.name}`} description={tool.description} jsonLd={ld}>
   <div class="wrap">
     <header class="page-head">
       <ol class="crumbs"><li><a href="/">All PDF tools</a></li><li aria-current="page">{tool.name}</li></ol>
       <h1>{tool.h1}</h1>
-      <p class="lede">{tool.lede}</p>
-      <ul class="trust">
-        <li><Icon name="shield" size={18} /> Never uploaded</li>
-        <li><Icon name="offline" size={18} /> Works offline once loaded</li>
-        <li><Icon name="code" size={18} /> Free and open source</li>
-      </ul>
+      <p class="lede">{tool.short} Files never leave your device.</p>
     </header>
     <Tool tool={tool} />
   </div>
@@ -56,6 +51,7 @@ const others = TOOLS.filter((t) => t.slug !== tool.slug && !tool.related.include
   <section class="section">
     <div class="wrap">
       <h2>How to {tool.h1.charAt(0).toLowerCase() + tool.h1.slice(1)}</h2>
+      <p class="intro">{tool.lede}</p>
       <ol class="steps">{tool.steps.map((s) => <li>{s}</li>)}</ol>
     </div>
   </section>

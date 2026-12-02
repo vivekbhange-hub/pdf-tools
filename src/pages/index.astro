@@ -27,7 +27,7 @@ const ld = [
   <div class="wrap">
     <header class="page-head">
       <h1>Free PDF tools that never upload your files</h1>
-      <p class="lede">Merge, split, compress, convert and protect PDFs right here in your browser. Your documents stay on your device the whole time.</p>
+      <p class="lede">Merge, split, compress, convert and protect PDFs in your browser. Nothing is uploaded.</p>
       <ul class="trust">
         <li><Icon name="shield" size={18} /> Never uploaded</li>
         <li><Icon name="offline" size={18} /> Works offline once loaded</li>
@@ -39,10 +39,15 @@ const ld = [
       <section aria-labelledby={`g-${g.id}`}>
         <h2 class="group-title" id={`g-${g.id}`}>{g.name}</h2>
         <ul class="grid-tools">
-          {TOOLS.filter((t) => t.group === g.id).map((t) => (
+          {TOOLS.filter((t) => t.group === g.id && !t.preset).map((t) => (
             <li><a href={`/${t.slug}/`}><span class="ico"><Icon name={t.icon} /></span><b>{t.name}</b><small>{t.short}</small></a></li>
           ))}
         </ul>
+        {TOOLS.some((t) => t.group === g.id && t.preset) && (
+          <ul class="size-chips" aria-label="Compress to a size">
+            {TOOLS.filter((t) => t.group === g.id && t.preset).map((t) => <li><a href={`/${t.slug}/`}>{t.name.replace('Compress PDF to ', 'To ')}</a></li>)}
+          </ul>
+        )}
       </section>
     ))}
   </div>
