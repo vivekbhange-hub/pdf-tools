@@ -13,6 +13,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const og = new URL('/og.png', Astro.site).href;
 const speculation = JSON.stringify({ prerender: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] });
 const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+// Every page credits the same person as vivekbhange.tech (same @id and profiles), so search and AI engines
+// can tell all these sites belong to one author.
+const PERSON = { '@type': 'Person', '@id': 'https://vivekbhange.tech/#person', name: 'Vivek Bhange', url: 'https://vivekbhange.tech/', sameAs: ['https://github.com/iamvivek1999', 'https://github.com/vivekbhange-hub', 'https://www.linkedin.com/in/vivek-bhange/', 'https://www.instagram.com/iamvivekbhange/', 'https://www.youtube.com/@WeWakeShorts', 'https://open.spotify.com/user/31ns6lzmrw5ojatkoc43hxmyazti?si=4460608f77124b2d'] };
+const withPerson = (x: any): any => Array.isArray(x) ? x.map(withPerson)
+  : x && typeof x === 'object' ? (x['@type'] === 'Person' && x.name === 'Vivek Bhange' ? PERSON : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, withPerson(v)])))
+  : x;
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -35,7 +41,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={og} />
     <meta name="twitter:card" content="summary_large_image" />
-    {ld.length > 0 && <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': ld })} />}
+    {ld.length > 0 && <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': withPerson(ld) })} />}
     <script type="speculationrules" set:html={speculation} />
   </head>
   <body>
@@ -118,6 +124,17 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
             <li><a href={SITE.authorUrl} rel="author">vivekbhange.tech</a></li>
           </ul>
         </div>
+      </div>
+      <div class="wrap more-tools">
+        <h2>More free tools by Vivek Bhange</h2>
+        <ul>
+          <li><a href="https://markdown.vivekbhange.tech/"><b>Markdown Preview</b><span>Live Markdown editor, HTML and PDF export</span></a></li>
+          <li><a href="https://devtools.vivekbhange.tech/"><b>Dev Tools</b><span>JSON, JWT, regex, cron, diff and more</span></a></li>
+          <li><a href="https://pagespeed.vivekbhange.tech/"><b>Page Speed Check</b><span>Core Web Vitals and what to fix first</span></a></li>
+          <li><a href="https://html.vivekbhange.tech/"><b>HTML Playground</b><span>HTML, CSS and JS with a live preview</span></a></li>
+          <li><a href="https://taglens.vivekbhange.tech/"><b>TagLens</b><span>Why a photo gets an "AI info" label</span></a></li>
+          <li><a href="https://vivekbhange.tech/tools/"><b>All tools</b><span>Every free tool in one place</span></a></li>
+        </ul>
       </div>
     </footer>
   </body>

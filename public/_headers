@@ -2,7 +2,7 @@
 # Outbound links (GitHub, vivekbhange.tech) are listed because Connection-Allowlist also covers navigations.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
-  Connection-Allowlist: (response-origin "https://github.com" "https://vivekbhange.tech")
+  Connection-Allowlist: (response-origin "https://*.vivekbhange.tech" "https://github.com" "https://vivekbhange.tech")
   Vary: Sec-Fetch-Dest
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

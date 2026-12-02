@@ -225,7 +225,7 @@ export const TOOLS = [
   {
     slug: 'remove-pages', op: 'remove', group: 'organize', icon: 'remove',
     name: 'Remove pages', short: 'Delete pages you do not need.', cta: 'Remove pages',
-    title: 'Delete Pages From a PDF Free, Without Uploading',
+    title: 'Delete PDF Pages Free, Without Uploading',
     description: 'Remove pages from a PDF in your browser. Type the pages to delete and download the new file. Free, no sign-up, and nothing is uploaded.',
     h1: 'Remove pages from a PDF',
     lede: 'Delete blank, duplicate or private pages from a PDF and download the rest as a new file.',
@@ -242,7 +242,7 @@ export const TOOLS = [
   {
     slug: 'extract-pages', op: 'extract', group: 'organize', icon: 'extract',
     name: 'Extract pages', short: 'Save chosen pages as a new PDF.', cta: 'Extract pages',
-    title: 'Extract Pages From a PDF Free, Without Uploading',
+    title: 'Extract PDF Pages Free, Without Uploading',
     description: 'Pick pages from a PDF and save them as a new PDF, in your browser. Free, no sign-up, and the original file never leaves your device.',
     h1: 'Extract pages from a PDF',
     lede: 'Pick the pages you need and save just those as a new PDF. The original file is not changed.',
@@ -283,7 +283,7 @@ export const TOOLS = [
   {
     slug: 'watermark-pdf', op: 'watermark', group: 'edit', icon: 'watermark',
     name: 'Watermark PDF', short: 'Stamp text across every page.', cta: 'Add watermark',
-    title: 'Add a Watermark to a PDF Free, Without Uploading',
+    title: 'Watermark a PDF Free, Without Uploading',
     description: 'Stamp text like CONFIDENTIAL or DRAFT across PDF pages in your browser. Choose size, colour, angle and opacity. Free and private.',
     h1: 'Add a watermark to a PDF',
     lede: 'Stamp a word like CONFIDENTIAL, DRAFT or COPY across the pages of a PDF, as faint or as bold as you like.',
@@ -332,7 +332,7 @@ export const TOOLS = [
   {
     slug: 'unlock-pdf', op: 'unlock', group: 'security', icon: 'unlock',
     name: 'Unlock PDF', short: 'Remove a password you know.', cta: 'Unlock PDF',
-    title: 'Unlock PDF: Remove a PDF Password Free, No Upload',
+    title: 'Unlock PDF: Remove a Password, No Upload',
     description: 'Remove the password from a PDF you can open, or lift print and copy restrictions, in your browser. Free, no sign-up, nothing uploaded.',
     h1: 'Unlock a PDF',
     lede: 'Save a copy of your PDF without its password, so you do not have to type it every time. You need to know the password; this tool does not crack them.',
