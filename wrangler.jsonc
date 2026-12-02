@@ -1,0 +1,12 @@
+// Cloudflare Workers config. The site is deployed as a Worker with static assets: Workers Builds runs
+// `npm run build`, then `npx wrangler deploy`, which uploads dist/ and applies public/_headers.
+// not_found_handling serves the site's own 404 page instead of an empty response.
+{
+  "name": "pdf-tools",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
